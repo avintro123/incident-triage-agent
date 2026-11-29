@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/*
+ * Stitch Design Tokens mapped to Tailwind v4 @theme
+ * Gives us the exact dark-mode SRE cockpit palette.
+ */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: #131315;
+  --color-surface: #131315;
+  --color-surface-dim: #131315;
+  --color-surface-container-lowest: #0e0e10;
+  --color-surface-container-low: #1c1b1d;
+  --color-surface-container: #201f22;
+  --color-surface-container-high: #2a2a2c;
+  --color-surface-container-highest: #353437;
+  --color-surface-variant: #353437;
+
+  --color-primary: #89ceff;
+  --color-primary-fixed: #c9e6ff;
+  --color-on-primary: #00344d;
+
+  --color-secondary: #4edea3;
+  --color-secondary-fixed: #6ffbbe;
+  --color-secondary-container: #00a572;
+  --color-on-secondary: #003824;
+
+  --color-tertiary: #ffb95f;
+  --color-tertiary-container: #d88a00;
+
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+
+  --color-on-surface: #e5e1e4;
+  --color-on-surface-variant: #bec8d2;
+  --color-outline: #88929b;
+  --color-outline-variant: #3e4850;
+}
+
+/* Hide scrollbars cleanly while keeping scrollability */
+::-webkit-scrollbar {
+  display: none;
+}
