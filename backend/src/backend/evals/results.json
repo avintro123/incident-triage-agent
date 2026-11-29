@@ -1,0 +1,412 @@
+{
+  "total_incidents": 30,
+  "retrieval_hit_rate_pct": 96.7,
+  "citation_coverage_pct": 100.0,
+  "faithfulness_pct": 100.0,
+  "avg_latency_ms": 10.4,
+  "results": [
+    {
+      "id": "INC-01",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 39.94
+    },
+    {
+      "id": "INC-02",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 14.0
+    },
+    {
+      "id": "INC-03",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 9.03
+    },
+    {
+      "id": "INC-04",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 10.93
+    },
+    {
+      "id": "INC-05",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 10.63
+    },
+    {
+      "id": "INC-06",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 11.42
+    },
+    {
+      "id": "INC-07",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 11.75
+    },
+    {
+      "id": "INC-08",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 13.94
+    },
+    {
+      "id": "INC-09",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 13.99
+    },
+    {
+      "id": "INC-10",
+      "category": "redis",
+      "expected_source": "runbook_redis_cluster.md",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 12.06
+    },
+    {
+      "id": "INC-11",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 11.79
+    },
+    {
+      "id": "INC-12",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 10.79
+    },
+    {
+      "id": "INC-13",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 13.65
+    },
+    {
+      "id": "INC-14",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 10.7
+    },
+    {
+      "id": "INC-15",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "runbook_redis_cluster.md",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 8.33
+    },
+    {
+      "id": "INC-16",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 6.78
+    },
+    {
+      "id": "INC-17",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 13.27
+    },
+    {
+      "id": "INC-18",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 7.63
+    },
+    {
+      "id": "INC-19",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "architecture_database.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 8.56
+    },
+    {
+      "id": "INC-20",
+      "category": "postgres",
+      "expected_source": "architecture_database.md",
+      "retrieved_sources": [
+        "architecture_database.md",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 6.28
+    },
+    {
+      "id": "INC-21",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py",
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 6.42
+    },
+    {
+      "id": "INC-22",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 13.25
+    },
+    {
+      "id": "INC-23",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 7.28
+    },
+    {
+      "id": "INC-24",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": false,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 7.85
+    },
+    {
+      "id": "INC-25",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py",
+        "architecture_database.md",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 7.94
+    },
+    {
+      "id": "INC-26",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "runbook_redis_cluster.md",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 4.88
+    },
+    {
+      "id": "INC-27",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "runbook_redis_cluster.md",
+        "auth_service.py",
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 4.39
+    },
+    {
+      "id": "INC-28",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 5.47
+    },
+    {
+      "id": "INC-29",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py",
+        "architecture_database.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 4.52
+    },
+    {
+      "id": "INC-30",
+      "category": "auth",
+      "expected_source": "auth_service.py",
+      "retrieved_sources": [
+        "auth_service.py",
+        "auth_service.py",
+        "runbook_redis_cluster.md"
+      ],
+      "retrieval_hit": true,
+      "has_citations": true,
+      "is_faithful": true,
+      "latency_ms": 5.85
+    }
+  ]
+}
