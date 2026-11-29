@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Stitch Design Tokens mapped to Tailwind v4 @theme
- * Gives us the exact dark-mode SRE cockpit palette.
+ * Stitch Design Tokens + Keyframe Animations mapped to Tailwind v4
  */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -42,4 +41,131 @@
 /* Hide scrollbars cleanly while keeping scrollability */
 ::-webkit-scrollbar {
   display: none;
+}
+
+/* ==================== STITCH ANIMATIONS & MICRO-INTERACTIONS ==================== */
+@keyframes sev1-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 180, 171, 0.4), inset 0 0 8px rgba(255, 180, 171, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 12px 2px rgba(255, 180, 171, 0.25), inset 0 0 12px rgba(255, 180, 171, 0.3);
+  }
+}
+
+@keyframes healthy-dot-glow {
+  0%, 100% {
+    box-shadow: 0 0 3px rgba(78, 222, 163, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 10px 3px rgba(78, 222, 163, 0.7);
+  }
+}
+
+@keyframes amber-gate-pulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(255, 185, 95, 0.15), 0 8px 24px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 185, 95, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(255, 185, 95, 0.35), 0 8px 30px rgba(0, 0, 0, 0.5);
+    border-color: rgba(255, 185, 95, 0.55);
+  }
+}
+
+@keyframes gauge-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes flow-pulse-down {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(1000%);
+    opacity: 0;
+  }
+}
+
+@keyframes cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.sev1-badge-glow {
+  animation: sev1-glow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.healthy-dot-glow {
+  animation: healthy-dot-glow 2s ease-in-out infinite;
+}
+
+.amber-gate-glow {
+  animation: amber-gate-pulse 3s ease-in-out infinite;
+}
+
+.gauge-animated-gradient {
+  background: linear-gradient(90deg, #0ea5e9 0%, #89ceff 50%, #0ea5e9 100%);
+  background-size: 200% 100%;
+  animation: gauge-shimmer 3s ease-in-out infinite;
+}
+
+.cursor-flashing {
+  animation: cursor-blink 1s step-start infinite;
+}
+
+.timeline-stream-pulse {
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 3px;
+  height: 36px;
+  background: linear-gradient(180deg, transparent, #89ceff, #4edea3, transparent);
+  filter: drop-shadow(0 0 4px #89ceff);
+  animation: flow-pulse-down 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.timeline-node-item {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.timeline-node-item:hover {
+  transform: translateX(4px);
+}
+
+.rca-stat-pill {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.rca-stat-pill:hover {
+  transform: translateY(-2px);
+  background-color: rgba(53, 52, 55, 0.6);
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
