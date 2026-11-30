@@ -378,9 +378,34 @@ export default function IncidentTriageDashboard() {
               )
             );
           } else if (payload.step === "complete") {
+            const cites: string[] = payload.citations || [];
             setFinalOutput(payload.final_output || "");
-            setCitations(payload.citations || []);
+            setCitations(cites);
             setRawPayload(payload);
+
+            // Dynamically update the Safety Gate command & ticket based on matched runbooks
+            if (cites.length === 0) {
+              setGateCmd("No remediation proposed — 0 matching runbooks found");
+              setGateTicket("N/A — Manual triage required");
+              setEditCmd("No remediation proposed");
+              setEditTicket("N/A — Manual triage required");
+            } else if (cites.some((c) => c.includes("architecture_database"))) {
+              setGateCmd("sudo systemctl restart pgbouncer.service");
+              setGateTicket("INC-4093: PgBouncer Connection Pool Exhausted");
+              setEditCmd("sudo systemctl restart pgbouncer.service");
+              setEditTicket("INC-4093: PgBouncer Connection Pool Exhausted");
+            } else if (cites.some((c) => c.includes("auth_service"))) {
+              setGateCmd("python -m pytest tests/test_graph.py");
+              setGateTicket("INC-4094: Auth Service TokenManager Redis Timeout");
+              setEditCmd("python -m pytest tests/test_graph.py");
+              setEditTicket("INC-4094: Auth Service TokenManager Redis Timeout");
+            } else {
+              setGateCmd("redis-cli -h cache.prod.internal config set activedefrag yes");
+              setGateTicket("INC-4092: Checkout Pods 504 - Redis Cluster OOM Mitigation");
+              setEditCmd("redis-cli -h cache.prod.internal config set activedefrag yes");
+              setEditTicket("INC-4092: Checkout Pods 504 - Redis Cluster OOM Mitigation");
+            }
+
             showToast(`Graph cycle completed in ${elapsed}ms`);
           }
         }
@@ -1003,15 +1028,33 @@ export default function IncidentTriageDashboard() {
                       <div className="mt-1 bg-surface-container-lowest rounded p-2.5 font-mono text-[11px] text-on-surface flex flex-col gap-1 border border-outline-variant/20">
                         <div className="flex items-center justify-between text-outline text-[10px] pb-1 border-b border-surface-container-high">
                           <span className="flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full inline-block ${
+                                citations.length > 0 ? "bg-primary" : "bg-outline"
+                              }`}
+                            />
                             LOG STREAM: incident_oom_crash.log
                           </span>
-                          <span className="text-error font-medium px-1 rounded bg-error/10">
-                            MATCHED
+                          <span
+                            className={`font-medium px-1 rounded ${
+                              citations.length > 0
+                                ? "text-error bg-error/10"
+                                : "text-outline bg-surface-container"
+                            }`}
+                          >
+                            {citations.length > 0 ? "MATCHED" : "NO MATCH"}
                           </span>
                         </div>
-                        <div className="text-secondary flex items-center gap-1.5 pt-0.5">
-                          <span>AGENT: Autonomous log_search verified 504 trace.</span>
+                        <div
+                          className={`flex items-center gap-1.5 pt-0.5 ${
+                            citations.length > 0 ? "text-secondary" : "text-outline"
+                          }`}
+                        >
+                          <span>
+                            {citations.length > 0
+                              ? "AGENT: Autonomous log_search verified incident trace."
+                              : "AGENT: No matching runbook or log trace found."}
+                          </span>
                           <span className="inline-block w-1.5 h-3 bg-secondary cursor-flashing" />
                         </div>
                       </div>
