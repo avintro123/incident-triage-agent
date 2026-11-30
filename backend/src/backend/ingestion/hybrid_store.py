@@ -59,9 +59,13 @@ class HybridSearchStore:
         self.storage_path = storage_path
         self.google_api_key = google_api_key or os.getenv("GOOGLE_API_KEY", "") or os.getenv("GEMINI_API_KEY", "")
 
-        # 1. Initialize Qdrant Client (runs locally in a folder, zero Docker setup needed!)
+        # 1. Initialize Qdrant Client (runs locally in a folder, falls back to :memory: if locked)
         os.makedirs(self.storage_path, exist_ok=True)
-        self.qdrant = QdrantClient(path=self.storage_path)
+        try:
+            self.qdrant = QdrantClient(path=self.storage_path)
+        except RuntimeError as e:
+            logger.warning(f"Qdrant folder {self.storage_path} locked ({e}). Falling back to :memory: mode.")
+            self.qdrant = QdrantClient(location=":memory:")
 
         # Standard dimension size for Google's text-embedding-004 model
         self.vector_size = 768
