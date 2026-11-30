@@ -67,8 +67,8 @@ class HybridSearchStore:
             logger.warning(f"Qdrant folder {self.storage_path} locked ({e}). Falling back to :memory: mode.")
             self.qdrant = QdrantClient(location=":memory:")
 
-        # Standard dimension size for Google's text-embedding-004 model
-        self.vector_size = 768
+        # Standard dimension size for Google's gemini-embedding-001 model
+        self.vector_size = 3072
 
         # 2. Set up Google Gemini Embeddings if an API key is available
         self.embeddings = None
@@ -76,7 +76,7 @@ class HybridSearchStore:
             try:
                 from langchain_google_genai import GoogleGenerativeAIEmbeddings
                 self.embeddings = GoogleGenerativeAIEmbeddings(
-                    model="models/text-embedding-004",
+                    model="models/gemini-embedding-001",
                     google_api_key=self.google_api_key
                 )
             except Exception as e:
@@ -92,16 +92,23 @@ class HybridSearchStore:
         self._init_qdrant_collection()
 
     def _init_qdrant_collection(self) -> None:
-        """Creates the collection in Qdrant if it does not already exist."""
+        """Creates the collection in Qdrant if it does not exist, or recreates on dim mismatch."""
         existing_collections = [c.name for c in self.qdrant.get_collections().collections]
-        if self.collection_name not in existing_collections:
-            self.qdrant.create_collection(
-                collection_name=self.collection_name,
-                vectors_config=qmodels.VectorParams(
-                    size=self.vector_size,
-                    distance=qmodels.Distance.COSINE
-                )
+        if self.collection_name in existing_collections:
+            info = self.qdrant.get_collection(self.collection_name)
+            current_size = getattr(info.config.params.vectors, "size", None)
+            if current_size == self.vector_size:
+                return
+            logger.warning(f"Recreating Qdrant collection '{self.collection_name}' ({current_size} -> {self.vector_size} dims).")
+            self.qdrant.delete_collection(self.collection_name)
+
+        self.qdrant.create_collection(
+            collection_name=self.collection_name,
+            vectors_config=qmodels.VectorParams(
+                size=self.vector_size,
+                distance=qmodels.Distance.COSINE
             )
+        )
 
     def _get_embedding_vector(self, text: str) -> List[float]:
         """
