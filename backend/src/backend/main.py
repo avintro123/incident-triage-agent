@@ -17,11 +17,16 @@
 import os
 import json
 import asyncio
+from pathlib import Path
 from typing import AsyncGenerator
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+
+# Load environment variables from backend/.env before initializing Gemini clients
+load_dotenv()
 
 # Import our knowledge base, graph, and state
 from backend.ingestion.parser import StructureAwareParser
@@ -54,13 +59,15 @@ triage_agent = IncidentTriageGraph(hybrid_store=hybrid_store)
 @app.on_event("startup")
 async def startup_event():
     """
-    When the server boots up, automatically index our sample runbooks
-    so the agent is pre-loaded with knowledge!
+    When the server boots up, automatically index all sample runbooks and code
+    in data/sample_docs/ so the agent is pre-loaded with knowledge!
     """
-    sample_runbook = "data/sample_docs/runbook_redis_cluster.md"
-    if os.path.exists(sample_runbook) and len(hybrid_store.cards) == 0:
-        cards = parser.parse_file(sample_runbook)
-        hybrid_store.index_cards(cards)
+    docs_dir = Path("data/sample_docs")
+    if docs_dir.exists() and len(hybrid_store.cards) == 0:
+        for doc_file in sorted(docs_dir.iterdir()):
+            if doc_file.is_file():
+                cards = parser.parse_file(str(doc_file))
+                hybrid_store.index_cards(cards)
 
 
 # --- Request and Response Schemas ---
