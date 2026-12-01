@@ -37,6 +37,7 @@ test_qdrant_data/
 # Logs & temp files
 *.log
 .pytest_cache/
+.playwright-mcp/
 
 # Node / Frontend (for future Next.js)
 node_modules/
