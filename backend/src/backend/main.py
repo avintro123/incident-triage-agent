@@ -17,10 +17,12 @@
 import os
 import json
 import asyncio
+import tempfile
+import shutil
 from pathlib import Path
 from typing import AsyncGenerator
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -168,3 +170,40 @@ async def stream_incident_triage(req: DiagnoseRequest):
         yield f"data: {json.dumps(final_payload)}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+# --- Endpoint 4: Live Document Ingestion (.md, .pdf, .py, .log, .txt) ---
+@app.post("/api/ingest")
+async def ingest_document(file: UploadFile = File(...)):
+    """
+    Accepts an uploaded runbook, PDF, code file, or crash log,
+    slices it with StructureAwareParser, and indexes it into Qdrant + BM25.
+    """
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Filename is required.")
+
+    allowed_exts = {".md", ".markdown", ".pdf", ".py", ".ts", ".js", ".log", ".txt"}
+    ext = Path(file.filename).suffix.lower()
+    if ext not in allowed_exts:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type '{ext}'. Allowed: {', '.join(sorted(allowed_exts))}"
+        )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        temp_path = Path(tmpdir) / Path(file.filename).name
+        with open(temp_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+
+        cards = parser.parse_file(str(temp_path))
+        if not cards:
+            raise HTTPException(status_code=400, detail="No extractable text found in uploaded file.")
+
+        added_count = hybrid_store.index_cards(cards)
+
+    return {
+        "status": "indexed",
+        "filename": Path(file.filename).name,
+        "chunks_added": added_count,
+        "total_docs_indexed": len(hybrid_store.cards),
+    }

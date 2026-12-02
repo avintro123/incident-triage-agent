@@ -68,4 +68,21 @@ assert len(chunks) >= 5
 assert any("init" in c for c in chunks)
 assert any("complete" in c for c in chunks)
 
-print("\nSUCCESS: All FastAPI endpoints (Health, Diagnose, and Live SSE Streaming) passed flawlessly!")
+# ------------------------------------------------------------------------------
+# Test 4: Live Document Upload & Ingestion Endpoint
+# ------------------------------------------------------------------------------
+print("\n4. Testing POST /api/ingest (Live File Upload):")
+sample_md = b"# Custom Runbook\n## 1. Cache Fix\nRun `redis-cli ping` to verify liveness."
+ingest_res = client.post(
+    "/api/ingest",
+    files={"file": ("custom_runbook.md", sample_md, "text/markdown")}
+)
+ingest_data = ingest_res.json()
+print(f"   Status Code: {ingest_res.status_code}")
+print(f"   Response:    {ingest_data}")
+
+assert ingest_res.status_code == 200
+assert ingest_data["status"] == "indexed"
+assert ingest_data["chunks_added"] >= 1
+
+print("\nSUCCESS: All FastAPI endpoints (Health, Diagnose, SSE Stream, and Ingest) passed flawlessly!")

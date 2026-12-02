@@ -1,0 +1,61 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 390 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+16 TL
+(Kubernetes Ingress & API Gateway Architecture \(v2.1\)) Tj T*
+(1. Upstream Timeout Configuration) Tj T*
+(The NGINX Ingress Controller routes /api/v1/checkout traffic to checkout-api pods.) Tj T*
+(Default proxy-read-timeout is 15s and proxy-connect-timeout is 5s.) Tj T*
+(Error 504 Gateway Timeout occurs when upstream pods fail to respond within 15s.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 7 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 369 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+16 TL
+(2. Pod Eviction & HPA Autoscaling Limits) Tj T*
+(Horizontal Pod Autoscaler \(HPA\) scales checkout-api from 4 to 12 replicas at 75% CPU.) Tj T*
+(Emergency manual scale command:) Tj T*
+(kubectl scale deployment checkout-api --replicas=12 -n payments) Tj T*
+(Verify ingress endpoints: kubectl get endpoints checkout-api -n payments) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000688 00000 n 
+0000000814 00000 n 
+0000001234 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1304
+%%EOF

@@ -9,7 +9,7 @@
 // - Slide-Over Runbook Knowledge Base Drawer (3 Docs)
 // ==============================================================================
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Terminal,
   Sparkles,
@@ -184,6 +184,8 @@ export default function IncidentTriageDashboard() {
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [drawerTab, setDrawerTab] = useState<"redis" | "arch" | "auth">("redis");
   const [drawerSearch, setDrawerSearch] = useState<string>("");
+  const [isUploading, setIsUploading] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Live SSE Stream State
   const [steps, setSteps] = useState<TimelineStep[]>(INITIAL_STEPS);
@@ -1524,13 +1526,74 @@ export default function IncidentTriageDashboard() {
         </div>
 
         <div className="p-4 border-t border-outline-variant/20 bg-surface">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".md,.markdown,.pdf,.py,.ts,.js,.log,.txt"
+            className="hidden"
+            onChange={async (e) => {
+              const selected = e.target.files?.[0];
+              if (!selected) return;
+              setIsUploading(true);
+              showToast(`Ingesting & embedding ${selected.name}...`);
+              try {
+                const formData = new FormData();
+                formData.append("file", selected);
+                const res = await fetch(`${API_BASE}/api/ingest`, {
+                  method: "POST",
+                  body: formData,
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Upload failed");
+                setDocsIndexed(data.total_docs_indexed ?? docsIndexed + data.chunks_added);
+                showToast(`Indexed ${data.chunks_added} chunks from ${data.filename}`);
+              } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : "Upload failed";
+                showToast(`Upload error: ${msg}`);
+              } finally {
+                setIsUploading(false);
+                if (fileInputRef.current) fileInputRef.current.value = "";
+              }
+            }}
+          />
           <div
-            onClick={() => showToast("Ingest pipeline ready for .md, .pdf, .py, .log")}
+            onClick={() => !isUploading && fileInputRef.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={async (e) => {
+              e.preventDefault();
+              const dropped = e.dataTransfer.files?.[0];
+              if (!dropped || isUploading) return;
+              setIsUploading(true);
+              showToast(`Ingesting & embedding ${dropped.name}...`);
+              try {
+                const formData = new FormData();
+                formData.append("file", dropped);
+                const res = await fetch(`${API_BASE}/api/ingest`, {
+                  method: "POST",
+                  body: formData,
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Upload failed");
+                setDocsIndexed(data.total_docs_indexed ?? docsIndexed + data.chunks_added);
+                showToast(`Indexed ${data.chunks_added} chunks from ${data.filename}`);
+              } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : "Upload failed";
+                showToast(`Upload error: ${msg}`);
+              } finally {
+                setIsUploading(false);
+              }
+            }}
             className="border-2 border-dashed border-outline-variant/40 hover:border-primary/60 rounded-lg p-3 flex flex-col items-center justify-center text-center gap-1 transition-colors cursor-pointer bg-surface-container-lowest/60"
           >
-            <UploadCloud className="w-5 h-5 text-primary" />
+            {isUploading ? (
+              <RefreshCw className="w-5 h-5 text-primary animate-spin" />
+            ) : (
+              <UploadCloud className="w-5 h-5 text-primary" />
+            )}
             <span className="font-mono text-xs text-on-surface font-medium">
-              Structure-Aware Ingestion Pipeline
+              {isUploading
+                ? "Parsing & Embedding Chunks..."
+                : "Click or Drop Runbook (.md, .pdf, .py, .log)"}
             </span>
             <span className="text-[11px] text-outline">
               Qdrant (3072-d) &amp; BM25 index • {docsIndexed} indexed chunks
