@@ -148,7 +148,7 @@ class IncidentTriageGraph:
         if self.api_key:
             try:
                 from langchain_google_genai import ChatGoogleGenerativeAI
-                llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=self.api_key, temperature=0.1)
+                llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", google_api_key=self.api_key, temperature=0.1)
                 docs_summary = "\n".join([f"- {c.citation_label()}: {c.content}" for c in state.retrieved_docs])
                 prompt = (
                     f"Diagnose this production incident based ONLY on the documentation below.\n"
@@ -157,7 +157,16 @@ class IncidentTriageGraph:
                     f"Provide:\n1. Root Cause Analysis\n2. Exact CLI Remediation Steps"
                 )
                 response = llm.invoke(prompt)
-                state.draft_diagnosis = response.content
+                raw_content = response.content
+                if isinstance(raw_content, list):
+                    text_parts = [
+                        part.get("text", "") if isinstance(part, dict) else str(part)
+                        for part in raw_content
+                        if not (isinstance(part, dict) and part.get("type") == "thinking")
+                    ]
+                    state.draft_diagnosis = "\n".join(p for p in text_parts if p).strip()
+                else:
+                    state.draft_diagnosis = str(raw_content)
                 state.step_history.append("Diagnostician: Generated diagnosis with Gemini.")
                 return state
             except Exception as e:

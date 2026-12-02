@@ -49,7 +49,7 @@ class QueryRouterNode:
     def __init__(
         self,
         google_api_key: Optional[str] = None,
-        model_name: str = "gemini-2.5-flash"
+        model_name: str = "gemini-3.5-flash-lite"
     ):
         self.google_api_key = google_api_key or os.getenv("GOOGLE_API_KEY", "") or os.getenv("GEMINI_API_KEY", "")
         self.model_name = model_name
