@@ -39,6 +39,12 @@
   --color-on-surface-variant: #bec8d2;
   --color-outline: #88929b;
   --color-outline-variant: #3e4850;
+
+  /* Landing Page Tokens */
+  --color-neutral: #131315;
+  --color-accent: #ffb95f;
+  --color-border: #334155;
+  --color-text-secondary: #94a3b8;
 }
 
 ::-webkit-scrollbar {
@@ -212,6 +218,55 @@
 .rca-stat-pill:hover {
   transform: translateY(-2px);
   background-color: rgba(53, 52, 55, 0.65);
+}
+
+/* Landing Page GPU Motion */
+.headline-tight {
+  letter-spacing: -0.035em;
+}
+
+@keyframes gpu-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.enter-1 {
+  will-change: transform, opacity;
+  animation: gpu-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.enter-2 {
+  will-change: transform, opacity;
+  animation: gpu-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.enter-3 {
+  will-change: transform, opacity;
+  animation: gpu-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.gpu-motion {
+  will-change: transform, opacity;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gpu-motion:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.gpu-motion:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+.drawer-enter {
+  will-change: transform, opacity;
+  animation: gpu-fade-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 details summary::-webkit-details-marker {
