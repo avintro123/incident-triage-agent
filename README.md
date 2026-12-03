@@ -2,6 +2,8 @@
 
 **[Try the Live No-Login Sandbox Demo](https://incident-triage-agent-zeta.vercel.app/)**
 
+![Incident Triage Agent Live Dashboard](screenshots/triage_dashboard_x.png)
+
 A self-correcting, full-stack **Agentic RAG platform** that ingests messy technical documentation, architecture guides, source code, and production logs to diagnose outages, cite exact sources, and propose validated remediations with **Human-in-the-Loop (HITL)** approval gates.
 
 ---
