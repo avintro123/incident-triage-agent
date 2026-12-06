@@ -85,4 +85,35 @@ assert ingest_res.status_code == 200
 assert ingest_data["status"] == "indexed"
 assert ingest_data["chunks_added"] >= 1
 
-print("\nSUCCESS: All FastAPI endpoints (Health, Diagnose, SSE Stream, and Ingest) passed flawlessly!")
+# ------------------------------------------------------------------------------
+# Test 5: Human-in-the-Loop Approval Audit + Text Ingest
+# ------------------------------------------------------------------------------
+print("\n5. Testing POST /api/triage/approve & GET /api/triage/audit:")
+approve_res = client.post(
+    "/api/triage/approve",
+    json={
+        "action_id": "INC-88412-test",
+        "approved": True,
+        "command": "redis-cli -h cache.prod.internal config set activedefrag yes",
+        "ticket_id": "INC-88412",
+        "priority": "P1",
+        "target_cluster": "us-east-prod-k8s / checkout-cache",
+    },
+)
+approve_data = approve_res.json()
+assert approve_res.status_code == 200
+assert approve_data["status"] == "executed"
+assert approve_data["audit_count"] >= 1
+
+audit_res = client.get("/api/triage/audit")
+assert audit_res.status_code == 200
+assert audit_res.json()["total"] >= 1
+
+text_ingest_res = client.post(
+    "/api/ingest/text",
+    json={"filename": "mobile_note.md", "content": "# Mobile Note\nCheck redis memory limits."},
+)
+assert text_ingest_res.status_code == 200
+assert text_ingest_res.json()["status"] == "indexed"
+
+print("\nSUCCESS: All FastAPI endpoints (Health, Diagnose, SSE Stream, Approve/Audit, and Ingest) passed flawlessly!")

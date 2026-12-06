@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
   },
   stickyHeader: {
     backgroundColor: COLORS.bgSurface,
-    paddingTop: 40,
+    paddingTop: 8,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(62, 72, 80, 0.35)",
   },

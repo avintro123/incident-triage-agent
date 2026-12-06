@@ -2,13 +2,13 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Modal,
-  SafeAreaView,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { DOC_CATALOG } from "../data/sandboxData";
 import { COLORS, styles } from "../styles/theme";
 import { KbDocId } from "../types/triage";

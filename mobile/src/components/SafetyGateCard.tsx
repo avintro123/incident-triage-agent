@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { formatCountdown } from "../data/sandboxData";
 import { COLORS, styles } from "../styles/theme";
 import { ApprovalStatus, TicketPriority } from "../types/triage";
@@ -7,6 +7,8 @@ import { ApprovalStatus, TicketPriority } from "../types/triage";
 interface SafetyGateCardProps {
   isSampleTrace: boolean;
   approvalStatus: ApprovalStatus;
+  isSubmittingGate: boolean;
+  auditReceipt: string | null;
   countdownSec: number;
   proposedCmd: string;
   citationsCount: number;
@@ -29,6 +31,8 @@ interface SafetyGateCardProps {
 export function SafetyGateCard({
   isSampleTrace,
   approvalStatus,
+  isSubmittingGate,
+  auditReceipt,
   countdownSec,
   proposedCmd,
   citationsCount,
@@ -219,24 +223,33 @@ export function SafetyGateCard({
 
       <TouchableOpacity
         onPress={onApprove}
-        disabled={citationsCount === 0 || approvalStatus === "approved"}
+        disabled={citationsCount === 0 || approvalStatus === "approved" || isSubmittingGate}
         style={[
           styles.approveFullBtn,
-          (citationsCount === 0 || approvalStatus === "approved") && {
+          (citationsCount === 0 || approvalStatus === "approved" || isSubmittingGate) && {
             opacity: 0.55,
           },
         ]}
       >
-        <Text style={styles.approveBtnText}>
-          {approvalStatus === "approved"
-            ? "Executed & Mitigated"
-            : "Approve & Execute"}
-        </Text>
+        {isSubmittingGate ? (
+          <ActivityIndicator color={COLORS.onSecondary} size="small" />
+        ) : (
+          <Text style={styles.approveBtnText}>
+            {approvalStatus === "approved"
+              ? "Executed & Mitigated"
+              : "Approve & Execute"}
+          </Text>
+        )}
       </TouchableOpacity>
+
+      {auditReceipt && (
+        <Text style={styles.gateSub}>{auditReceipt}</Text>
+      )}
 
       <View style={styles.gateSecondaryRow}>
         <TouchableOpacity
           onPress={onReject}
+          disabled={isSubmittingGate}
           style={[styles.secondaryBtn, { borderColor: "rgba(255, 180, 171, 0.5)" }]}
         >
           <Text style={[styles.secondaryBtnText, { color: COLORS.error }]}>

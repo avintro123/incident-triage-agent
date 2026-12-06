@@ -19,6 +19,7 @@ import json
 import asyncio
 import tempfile
 import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import AsyncGenerator
 from dotenv import load_dotenv
@@ -52,10 +53,38 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Global in-memory knowledge store and triage agent
+# Global in-memory knowledge store, triage agent, and gate audit trail
 parser = StructureAwareParser()
 hybrid_store = HybridSearchStore()
 triage_agent = IncidentTriageGraph(hybrid_store=hybrid_store)
+audit_log: list[dict] = []
+
+
+def _index_uploaded_bytes(filename: str, raw_bytes: bytes) -> dict:
+    """Shared ingestion helper that parses and indexes document bytes into Qdrant + BM25."""
+    clean_name = Path(filename).name
+    allowed_exts = {".md", ".markdown", ".pdf", ".py", ".ts", ".js", ".log", ".txt"}
+    ext = Path(clean_name).suffix.lower()
+    if ext not in allowed_exts:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type '{ext}'. Allowed: {', '.join(sorted(allowed_exts))}",
+        )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        temp_path = Path(tmpdir) / clean_name
+        temp_path.write_bytes(raw_bytes)
+        cards = parser.parse_file(str(temp_path))
+        if not cards:
+            raise HTTPException(status_code=400, detail="No extractable text found in uploaded file.")
+        added_count = hybrid_store.index_cards(cards)
+
+    return {
+        "status": "indexed",
+        "filename": clean_name,
+        "chunks_added": added_count,
+        "total_docs_indexed": len(hybrid_store.cards),
+    }
 
 
 @app.on_event("startup")
@@ -83,6 +112,16 @@ class DiagnoseRequest(BaseModel):
 class ApprovalRequest(BaseModel):
     action_id: str = Field(description="The unique ID of the pending tool action")
     approved: bool = Field(description="True if the engineer approves, False if rejected")
+    command: str = Field(default="", description="Remediation command reviewed at the Safety Gate")
+    ticket_id: str = Field(default="", description="Draft incident ticket identifier")
+    priority: str = Field(default="P1", description="Incident severity priority")
+    target_cluster: str = Field(default="", description="Cluster/service targeted for remediation")
+    operator: str = Field(default="sre-mobile", description="Operator confirming the gate decision")
+
+
+class TextIngestRequest(BaseModel):
+    filename: str = Field(default="mobile_custom_runbook.md")
+    content: str = Field(description="Raw markdown/text runbook snippet to index")
 
 
 # --- Endpoint 1: Health Check ---
@@ -165,6 +204,7 @@ async def stream_incident_triage(req: DiagnoseRequest):
             "final_output": state.final_output,
             "citations": state.citations,
             "requires_approval": state.requires_approval,
+            "sub_queries": state.sub_queries,
             "step_history": state.step_history
         }
         yield f"data: {json.dumps(final_payload)}\n\n"
@@ -172,7 +212,35 @@ async def stream_incident_triage(req: DiagnoseRequest):
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 
-# --- Endpoint 4: Live Document Ingestion (.md, .pdf, .py, .log, .txt) ---
+# --- Endpoint 4: Human-in-the-Loop Safety Gate Approval & Audit Trail ---
+@app.post("/api/triage/approve")
+def record_gate_decision(req: ApprovalRequest):
+    """Records an SRE Safety Gate approval or override in the audit log."""
+    if not req.action_id.strip():
+        raise HTTPException(status_code=400, detail="action_id is required.")
+
+    entry = {
+        "action_id": req.action_id.strip(),
+        "approved": req.approved,
+        "status": "executed" if req.approved else "rejected",
+        "command": req.command,
+        "ticket_id": req.ticket_id,
+        "priority": req.priority,
+        "target_cluster": req.target_cluster,
+        "operator": req.operator,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    audit_log.append(entry)
+    return {**entry, "audit_count": len(audit_log)}
+
+
+@app.get("/api/triage/audit")
+def list_audit_events():
+    """Returns the most recent Human-in-the-Loop Safety Gate audit records."""
+    return {"events": list(reversed(audit_log[-25:])), "total": len(audit_log)}
+
+
+# --- Endpoint 5: Live Document Ingestion (.md, .pdf, .py, .log, .txt) ---
 @app.post("/api/ingest")
 async def ingest_document(file: UploadFile = File(...)):
     """
@@ -182,28 +250,14 @@ async def ingest_document(file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(status_code=400, detail="Filename is required.")
 
-    allowed_exts = {".md", ".markdown", ".pdf", ".py", ".ts", ".js", ".log", ".txt"}
-    ext = Path(file.filename).suffix.lower()
-    if ext not in allowed_exts:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported file type '{ext}'. Allowed: {', '.join(sorted(allowed_exts))}"
-        )
+    raw_bytes = await file.read()
+    return _index_uploaded_bytes(file.filename, raw_bytes)
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        temp_path = Path(tmpdir) / Path(file.filename).name
-        with open(temp_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
 
-        cards = parser.parse_file(str(temp_path))
-        if not cards:
-            raise HTTPException(status_code=400, detail="No extractable text found in uploaded file.")
+@app.post("/api/ingest/text")
+def ingest_text_snippet(req: TextIngestRequest):
+    """Indexes raw markdown/text runbook snippets submitted directly as JSON."""
+    if not req.content.strip():
+        raise HTTPException(status_code=400, detail="Content cannot be empty.")
 
-        added_count = hybrid_store.index_cards(cards)
-
-    return {
-        "status": "indexed",
-        "filename": Path(file.filename).name,
-        "chunks_added": added_count,
-        "total_docs_indexed": len(hybrid_store.cards),
-    }
+    return _index_uploaded_bytes(req.filename or "mobile_custom_runbook.md", req.content.encode("utf-8"))

@@ -63,8 +63,8 @@ export function HeaderBar({
                     backendHealthy === true
                       ? COLORS.secondary
                       : backendHealthy === false
-                      ? COLORS.error
-                      : COLORS.tertiary,
+                        ? COLORS.error
+                        : COLORS.tertiary,
                 },
               ]}
             />
