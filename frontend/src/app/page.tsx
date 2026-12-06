@@ -6,19 +6,26 @@ import { ArrowRight, X } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-const SCENARIOS: Record<string, { prompt: string; title: string; fallbackCmd: string }> = {
+const SCENARIOS: Record<
+  string,
+  { prompt: string; title: string; fallbackCmd: string }
+> = {
   checkout: {
-    prompt: "API gateway throwing 504 Gateway Timeout on /api/v1/checkout after Redis memory spike",
+    prompt:
+      "API gateway throwing 504 Gateway Timeout on /api/v1/checkout after Redis memory spike",
     title: "Checkout API — 504 Gateway Timeout",
-    fallbackCmd: "kubectl scale deployment checkout-api --replicas=12 -n payments",
+    fallbackCmd:
+      "kubectl scale deployment checkout-api --replicas=12 -n payments",
   },
   redis: {
-    prompt: "RedisCluster ERR_OOM_COMMAND_NOT_ALLOWED and REDIS_MEM_CRITICAL alert on prod-redis-01",
+    prompt:
+      "RedisCluster ERR_OOM_COMMAND_NOT_ALLOWED and REDIS_MEM_CRITICAL alert on prod-redis-01",
     title: "Redis Cluster — OOM / Memory Exhaustion",
     fallbackCmd: "redis-cli -h cache.prod.internal config set activedefrag yes",
   },
   postgres: {
-    prompt: "FATAL: remaining connection slots are reserved for non-replication superuser connections in PgBouncer",
+    prompt:
+      "FATAL: remaining connection slots are reserved for non-replication superuser connections in PgBouncer",
     title: "Postgres — Connection Pool Exhausted",
     fallbackCmd: "sudo systemctl restart pgbouncer.service",
   },
@@ -67,7 +74,9 @@ export default function LandingPage() {
   const [step3, setStep3] = useState("Evaluating...");
   const [proposedCmd, setProposedCmd] = useState("");
   const [showGate, setShowGate] = useState(false);
-  const [approveState, setApproveState] = useState<"idle" | "executing" | "done">("idle");
+  const [approveState, setApproveState] = useState<
+    "idle" | "executing" | "done"
+  >("idle");
   const [isRunning, setIsRunning] = useState(false);
   const [activeWorkTab, setActiveWorkTab] = useState(0);
 
@@ -101,7 +110,10 @@ export default function LandingPage() {
     let dots: Dot[] = [];
 
     const createDots = () => {
-      const count = Math.min(110, Math.max(55, Math.floor((width * height) / 14000)));
+      const count = Math.min(
+        110,
+        Math.max(55, Math.floor((width * height) / 14000)),
+      );
       dots = [];
       for (let i = 0; i < count; i++) {
         dots.push({
@@ -133,7 +145,7 @@ export default function LandingPage() {
         d.r * 0.1,
         d.x,
         d.y,
-        d.r
+        d.r,
       );
       grad.addColorStop(0, "#ffe1b5");
       grad.addColorStop(0.55, d.hueShift);
@@ -247,18 +259,29 @@ export default function LandingPage() {
             } else if (payload.step === "searcher") {
               setStep2(payload.message);
             } else if (payload.step === "grader") {
-              setStep2((prev) => `${prev} (${String(payload.verdict || "pass").toUpperCase()})`);
+              setStep2(
+                (prev) =>
+                  `${prev} (${String(payload.verdict || "pass").toUpperCase()})`,
+              );
             } else if (payload.step === "complete") {
               const cites: string[] = payload.citations || [];
               const firstCite = cites[0] || "No matching runbooks";
-              const summary = (payload.final_output || "").split("\n")[0].slice(0, 140);
-              setStep2(cites.length > 0 ? `${firstCite}` : "0 matching runbooks");
+              const summary = (payload.final_output || "")
+                .split("\n")[0]
+                .slice(0, 140);
+              setStep2(
+                cites.length > 0 ? `${firstCite}` : "0 matching runbooks",
+              );
               setStep3(summary || "Audit complete.");
 
               if (cites.length > 0) {
                 if (cites.some((c) => c.includes("runbook_redis_cluster"))) {
-                  setProposedCmd("redis-cli -h cache.prod.internal config set activedefrag yes");
-                } else if (cites.some((c) => c.includes("architecture_database"))) {
+                  setProposedCmd(
+                    "redis-cli -h cache.prod.internal config set activedefrag yes",
+                  );
+                } else if (
+                  cites.some((c) => c.includes("architecture_database"))
+                ) {
                   setProposedCmd("sudo systemctl restart pgbouncer.service");
                 } else if (cites.some((c) => c.includes("auth_service"))) {
                   setProposedCmd("python -m pytest tests/test_graph.py");
@@ -278,7 +301,7 @@ export default function LandingPage() {
         setIsRunning(false);
       }
     },
-    [isRunning]
+    [isRunning],
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -321,12 +344,30 @@ export default function LandingPage() {
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 w-full bg-neutral/90 backdrop-blur-md border-b border-border">
         <div className="max-w-5xl mx-auto px-8 h-16 flex items-center justify-between gap-4">
-          <a href="#hero" className="gpu-motion flex items-center gap-2 text-on-surface">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="4" stroke="#f8fafc" strokeWidth="1.5" />
+          <a
+            href="#hero"
+            className="gpu-motion flex items-center gap-2 text-on-surface"
+          >
+            <svg
+              className="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="2"
+                y="2"
+                width="20"
+                height="20"
+                rx="4"
+                stroke="#f8fafc"
+                strokeWidth="1.5"
+              />
               <circle cx="12" cy="12" r="3" fill="#ffb95f" />
             </svg>
-            <span className="font-semibold text-base headline-tight">Incident Triage Agent</span>
+            <span className="font-semibold text-base headline-tight">
+              Incident Triage Agent
+            </span>
           </a>
 
           <nav className="flex items-center gap-6" aria-label="Primary">
@@ -366,8 +407,21 @@ export default function LandingPage() {
         >
           <div className="enter-1 mb-8">
             <div className="w-12 h-12 rounded-xl border border-border bg-neutral flex items-center justify-center">
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-label="Incident Triage Agent Mark">
-                <rect x="3" y="3" width="18" height="18" rx="3" stroke="#94a3b8" strokeWidth="1.5" />
+              <svg
+                className="w-6 h-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-label="Incident Triage Agent Mark"
+              >
+                <rect
+                  x="3"
+                  y="3"
+                  width="18"
+                  height="18"
+                  rx="3"
+                  stroke="#94a3b8"
+                  strokeWidth="1.5"
+                />
                 <circle cx="12" cy="12" r="3" fill="#ffb95f" />
               </svg>
             </div>
@@ -378,7 +432,8 @@ export default function LandingPage() {
           </h1>
 
           <p className="enter-2 text-base text-text-secondary max-w-lg text-pretty mb-8">
-            Paste an alert or stack trace. Retrieve verified runbooks, isolate root cause, and approve the fix.
+            Paste an alert or stack trace. Retrieve verified runbooks, isolate
+            root cause, and approve the fix.
           </p>
 
           {/* Flat 1px Bordered Command Input */}
@@ -459,15 +514,21 @@ export default function LandingPage() {
 
                 <div className="space-y-2 mb-4 font-mono text-xs">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-text-secondary shrink-0">01 Telemetry</span>
+                    <span className="text-text-secondary shrink-0">
+                      01 Telemetry
+                    </span>
                     <span className="text-on-surface text-right">{step1}</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-text-secondary shrink-0">02 Runbook</span>
+                    <span className="text-text-secondary shrink-0">
+                      02 Runbook
+                    </span>
                     <span className="text-on-surface text-right">{step2}</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-text-secondary shrink-0">03 Root cause</span>
+                    <span className="text-text-secondary shrink-0">
+                      03 Root cause
+                    </span>
                     <span className="text-on-surface text-right">{step3}</span>
                   </div>
                 </div>
@@ -493,8 +554,8 @@ export default function LandingPage() {
                       {approveState === "executing"
                         ? "Executing..."
                         : approveState === "done"
-                        ? "Executed"
-                        : "Approve & execute"}
+                          ? "Executed"
+                          : "Approve & execute"}
                     </button>
                   </div>
                 )}
@@ -504,7 +565,10 @@ export default function LandingPage() {
         </section>
 
         {/* SECTION 2: 3-COLUMN CAPABILITIES */}
-        <section id="capabilities" className="max-w-5xl mx-auto px-8 py-24 border-t border-border">
+        <section
+          id="capabilities"
+          className="max-w-5xl mx-auto px-8 py-24 border-t border-border"
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-xl border border-border bg-neutral p-8 space-y-2">
               <span className="font-mono text-xs text-accent">01</span>
@@ -512,7 +576,8 @@ export default function LandingPage() {
                 Signal ingestion
               </h2>
               <p className="text-sm text-text-secondary leading-relaxed">
-                Distills alert payloads, recent commits, and container exit codes into a compact context envelope.
+                Distills alert payloads, recent commits, and container exit
+                codes into a compact context envelope.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-neutral p-8 space-y-2">
@@ -521,7 +586,8 @@ export default function LandingPage() {
                 Runbook retrieval
               </h2>
               <p className="text-sm text-text-secondary leading-relaxed">
-                Matches live failure signatures against your verified Markdown &amp; PDF runbooks with exact citations.
+                Matches live failure signatures against your verified Markdown
+                &amp; PDF runbooks with exact citations.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-neutral p-8 space-y-2">
@@ -530,38 +596,54 @@ export default function LandingPage() {
                 Human-gated fix
               </h2>
               <p className="text-sm text-text-secondary leading-relaxed">
-                Dry-runs every remediation command first and waits for explicit operator approval before execution.
+                Dry-runs every remediation command first and waits for explicit
+                operator approval before execution.
               </p>
             </div>
           </div>
         </section>
 
         {/* SECTION 3: INTERACTIVE WORKFLOW SWITCHER */}
-        <section id="workflow" className="max-w-5xl mx-auto px-8 py-24 border-t border-border">
+        <section
+          id="workflow"
+          className="max-w-5xl mx-auto px-8 py-24 border-t border-border"
+        >
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8">
-            <h2 className="font-semibold text-2xl text-on-surface headline-tight">How it works</h2>
-            <div className="flex items-center gap-6" role="tablist" aria-label="Workflow steps">
-              {["01 Ingest", "02 Retrieve", "03 Diagnose", "04 Approve"].map((label, idx) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setActiveWorkTab(idx)}
-                  className={
-                    activeWorkTab === idx
-                      ? "gpu-motion text-sm font-medium text-accent underline underline-offset-8 cursor-pointer"
-                      : "gpu-motion text-sm font-medium text-text-secondary hover:text-on-surface cursor-pointer"
-                  }
-                >
-                  {label}
-                </button>
-              ))}
+            <h2 className="font-semibold text-2xl text-on-surface headline-tight">
+              How it works
+            </h2>
+            <div
+              className="flex items-center gap-6"
+              role="tablist"
+              aria-label="Workflow steps"
+            >
+              {["01 Ingest", "02 Retrieve", "03 Diagnose", "04 Approve"].map(
+                (label, idx) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setActiveWorkTab(idx)}
+                    className={
+                      activeWorkTab === idx
+                        ? "gpu-motion text-sm font-medium text-accent underline underline-offset-8 cursor-pointer"
+                        : "gpu-motion text-sm font-medium text-text-secondary hover:text-on-surface cursor-pointer"
+                    }
+                  >
+                    {label}
+                  </button>
+                ),
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-5 space-y-4">
-              <h3 className="font-semibold text-xl text-on-surface headline-tight">{w.title}</h3>
-              <p className="text-sm text-text-secondary leading-relaxed">{w.desc}</p>
+              <h3 className="font-semibold text-xl text-on-surface headline-tight">
+                {w.title}
+              </h3>
+              <p className="text-sm text-text-secondary leading-relaxed">
+                {w.desc}
+              </p>
               <div className="pt-2 flex items-center gap-3">
                 <button
                   type="button"
@@ -596,8 +678,12 @@ export default function LandingPage() {
       {/* Minimal Footer */}
       <footer className="relative z-10 border-t border-border">
         <div className="max-w-5xl mx-auto px-8 py-8 flex items-center justify-between gap-4">
-          <span className="text-xs text-text-secondary">Incident Triage Agent</span>
-          <span className="font-mono text-xs text-text-secondary">Human-in-the-loop SRE</span>
+          <span className="text-xs text-text-secondary">
+            Incident Triage Agent
+          </span>
+          <span className="font-mono text-xs text-text-secondary">
+            Human-in-the-loop SRE
+          </span>
         </div>
       </footer>
     </div>
